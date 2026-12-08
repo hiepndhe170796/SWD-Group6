@@ -1,0 +1,112 @@
+@startuml
+title Object-Class Classification and Control Hierarchy
+top to bottom direction
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #F8FBFF
+  BorderColor #376A9A
+}
+
+rectangle "System Object Classes" as Root
+
+rectangle "Boundary Classes" as Boundary
+rectangle "Control Classes" as Control
+rectangle "Entity Classes" as Entity
+rectangle "Value Objects" as Value
+rectangle "Repository Interfaces" as Repository
+rectangle "External Gateways" as Gateway
+
+Root --> Boundary
+Root --> Control
+Root --> Entity
+Root --> Value
+Root --> Repository
+Root --> Gateway
+
+Boundary --> B1 : AuthenticationUI
+Boundary --> B2 : RoundManagementUI
+Boundary --> B3 : ReportEditorUI
+Boundary --> B4 : PeerEvaluationUI
+Boundary --> B5 : ProgressDashboardUI
+Boundary --> B6 : ResultUI / AppealUI
+Boundary --> B7 : AdministrationUI
+
+Control --> C1 : Application Controllers
+Control --> C2 : Domain Services
+Control --> C3 : Scheduled Controls
+
+C1 --> C11 : AuthenticationController
+C1 --> C12 : EvaluationRoundController
+C1 --> C13 : ParticipantImportController
+C1 --> C14 : AchievementReportController
+C1 --> C15 : PeerEvaluationController
+C1 --> C16 : ResultCalculationController
+C1 --> C17 : PublicationController
+C1 --> C18 : AppealController
+C1 --> C19 : AdministrationController
+
+C2 --> C21 : RoundValidationService
+C2 --> C22 : AssignmentGenerationService
+C2 --> C23 : ReportValidationService
+C2 --> C24 : ScoreNormalizationService
+C2 --> C25 : ResultCalculationService
+C2 --> C26 : AnomalyDetectionService
+C2 --> C27 : ModerationService
+C2 --> C28 : PublicationPolicy
+
+C3 --> C31 : DeadlineTransitionJob
+C3 --> C32 : ReminderDispatchJob
+C3 --> C33 : ScheduledCalculationJob
+C3 --> C34 : ExportCleanupJob
+
+Entity --> E1 : Identity and Access
+Entity --> E2 : Evaluation Configuration
+Entity --> E3 : Reporting
+Entity --> E4 : Peer Evaluation
+Entity --> E5 : Results and Governance
+
+E1 --> E11 : UserAccount / Role / UserRole
+E2 --> E21 : Semester / EvaluationRound
+E2 --> E22 : Criterion / RoundCriterion
+E2 --> E23 : RoundParticipant
+E3 --> E31 : AchievementReport
+E3 --> E32 : ReportSection / Evidence
+E4 --> E41 : PeerAssignment
+E4 --> E42 : PeerEvaluation / EvaluationScore
+E5 --> E51 : Result / AnomalyFlag
+E5 --> E52 : ModerationDecision / Appeal
+E5 --> E53 : Notification / AuditLog
+
+Value --> V1 : Score / Weight / Percentage
+Value --> V2 : DateRange / Deadline
+Value --> V3 : FileMetadata / Checksum
+Value --> V4 : EvaluationFormula
+Value --> V5 : Status Enumerations
+
+Repository --> R1 : EvaluationRoundRepository
+Repository --> R2 : ParticipantRepository
+Repository --> R3 : AchievementReportRepository
+Repository --> R4 : PeerEvaluationRepository
+Repository --> R5 : ResultRepository
+Repository --> R6 : AppealRepository
+Repository --> R7 : AuditLogRepository
+
+Gateway --> G1 : IdentityProviderGateway
+Gateway --> G2 : NotificationGateway
+Gateway --> G3 : FileStorageGateway
+Gateway --> G4 : ExportRendererGateway
+
+note right of C1
+  Application controllers coordinate a use case,
+  enforce transaction boundaries, and call domain services.
+end note
+
+note right of C2
+  Domain services contain cross-entity business rules.
+  They remain independent of UI and external vendors.
+end note
+
+note right of C3
+  Scheduled controls must be idempotent and safe to retry.
+end note
+@enduml

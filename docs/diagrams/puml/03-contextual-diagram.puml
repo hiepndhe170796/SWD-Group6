@@ -1,0 +1,46 @@
+@startuml
+title Contextual Diagram - Intern Performance Recording System
+left to right direction
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #F8FBFF
+  BorderColor #376A9A
+}
+
+actor Student
+actor "Lecturer / Supervisor" as Lecturer
+actor "Academic Officer" as Officer
+actor Administrator as Admin
+
+rectangle "Identity Provider" as IdP <<external system>>
+rectangle "Notification Service" as Notify <<external system>>
+rectangle "File/Object Storage" as Storage <<external system>>
+rectangle "Intern Performance\nRecording System" as System #DDEEFF
+
+Student --> System : Profile updates\nAchievement reports and evidence metadata\nPeer scores and comments\nAppeal requests
+System --> Student : Assignments and deadlines\nValidation feedback\nPublished scores\nAnonymized feedback\nAppeal decisions
+
+Lecturer --> System : Report review decisions\nModeration decisions\nAppeal decisions
+System --> Lecturer : Reports and evidence\nProgress dashboards\nAnomaly flags\nResult history
+
+Officer --> System : Semester and round configuration\nParticipant imports\nPublication commands\nExport requests
+System --> Officer : Import validation\nCoverage and progress summaries\nCalculated results\nOperational reports
+
+Admin --> System : Account/role changes\nReference data and settings\nBackup/restore commands
+System --> Admin : Audit logs\nSystem status\nAdministrative reports
+
+System --> IdP : Authentication request\nToken validation
+IdP --> System : Identity claims\nRoles / authentication result
+
+System --> Notify : Notification message\nRecipient, channel, template
+Notify --> System : Queue/delivery status\nFailure information
+
+System --> Storage : Upload/download evidence\nStore generated export
+Storage --> System : Object identifier\nChecksum, scan status\nSecure retrieval result
+
+note bottom of System
+  System of record for semester evaluation rounds,
+  participant reports, peer evaluations, results,
+  appeals, notifications, and audit events.
+end note
+@enduml

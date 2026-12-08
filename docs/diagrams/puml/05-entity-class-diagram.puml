@@ -1,0 +1,256 @@
+@startuml
+title Entity Class Diagram - Logical Data Model
+hide methods
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Identity and Authorization" {
+  class UserAccount <<entity>> {
+    +userId: UUID {PK}
+    +institutionalId: String {unique}
+    +email: String {unique}
+    +displayName: String
+    +status: AccountStatus
+    +createdAt: DateTime
+    +updatedAt: DateTime
+  }
+  class Role <<entity>> {
+    +roleId: UUID {PK}
+    +code: String {unique}
+    +name: String
+  }
+  class UserRole <<association entity>> {
+    +userId: UUID {PK, FK}
+    +roleId: UUID {PK, FK}
+    +assignedAt: DateTime
+  }
+}
+
+package "Semester Configuration" {
+  class Semester <<entity>> {
+    +semesterId: UUID {PK}
+    +code: String {unique}
+    +name: String
+    +startDate: Date
+    +endDate: Date
+    +status: SemesterStatus
+  }
+  class EvaluationRound <<aggregate root>> {
+    +roundId: UUID {PK}
+    +semesterId: UUID {FK}
+    +name: String
+    +status: RoundStatus
+    +reportOpenAt: DateTime
+    +reportDueAt: DateTime
+    +reviewOpenAt: DateTime
+    +reviewDueAt: DateTime
+    +publishAt: DateTime?
+    +reviewsPerStudent: Integer
+    +anonymityEnabled: Boolean
+    +formulaVersion: String
+    +version: Integer
+  }
+  class Criterion <<entity>> {
+    +criterionId: UUID {PK}
+    +code: String {unique}
+    +name: String
+    +description: Text
+    +active: Boolean
+  }
+  class RoundCriterion <<association entity>> {
+    +roundCriterionId: UUID {PK}
+    +roundId: UUID {FK}
+    +criterionId: UUID {FK}
+    +component: ScoreComponent
+    +weightPercent: Decimal
+    +maxScore: Decimal
+    +displayOrder: Integer
+  }
+}
+
+package "Participation and Reporting" {
+  class RoundParticipant <<entity>> {
+    +participantId: UUID {PK}
+    +roundId: UUID {FK}
+    +studentUserId: UUID {FK}
+    +groupCode: String?
+    +status: ParticipantStatus
+    +enrolledAt: DateTime
+  }
+  class AchievementReport <<aggregate root>> {
+    +reportId: UUID {PK}
+    +participantId: UUID {FK, unique}
+    +status: ReportStatus
+    +version: Integer
+    +submittedAt: DateTime?
+    +reviewedAt: DateTime?
+    +reviewerUserId: UUID? {FK}
+    +reviewComment: Text?
+  }
+  class ReportSection <<entity>> {
+    +sectionId: UUID {PK}
+    +reportId: UUID {FK}
+    +sectionType: String
+    +title: String
+    +content: Text
+    +displayOrder: Integer
+  }
+  class Evidence <<entity>> {
+    +evidenceId: UUID {PK}
+    +reportId: UUID {FK}
+    +sectionId: UUID? {FK}
+    +fileName: String
+    +storageKey: String {unique}
+    +mediaType: String
+    +sizeBytes: Long
+    +checksum: String
+    +scanStatus: ScanStatus
+    +uploadedAt: DateTime
+  }
+}
+
+package "Peer Evaluation" {
+  class PeerAssignment <<entity>> {
+    +assignmentId: UUID {PK}
+    +roundId: UUID {FK}
+    +reviewerParticipantId: UUID {FK}
+    +revieweeParticipantId: UUID {FK}
+    +status: AssignmentStatus
+    +assignedAt: DateTime
+  }
+  class PeerEvaluation <<aggregate root>> {
+    +evaluationId: UUID {PK}
+    +assignmentId: UUID {FK, unique}
+    +status: EvaluationStatus
+    +overallComment: Text
+    +submittedAt: DateTime?
+    +version: Integer
+  }
+  class EvaluationScore <<entity>> {
+    +evaluationScoreId: UUID {PK}
+    +evaluationId: UUID {FK}
+    +roundCriterionId: UUID {FK}
+    +score: Decimal
+    +comment: Text?
+  }
+}
+
+package "Results and Governance" {
+  class Result <<aggregate root>> {
+    +resultId: UUID {PK}
+    +roundId: UUID {FK}
+    +participantId: UUID {FK}
+    +achievementScore: Decimal
+    +peerScore: Decimal
+    +finalScore: Decimal
+    +status: ResultStatus
+    +calculatedAt: DateTime
+    +lockedAt: DateTime?
+    +publishedAt: DateTime?
+    +calculationVersion: Integer
+  }
+  class AnomalyFlag <<entity>> {
+    +flagId: UUID {PK}
+    +roundId: UUID {FK}
+    +evaluationId: UUID? {FK}
+    +participantId: UUID? {FK}
+    +type: AnomalyType
+    +severity: Severity
+    +details: Text
+    +status: FlagStatus
+    +detectedAt: DateTime
+  }
+  class ModerationDecision <<entity>> {
+    +decisionId: UUID {PK}
+    +flagId: UUID {FK, unique}
+    +moderatorUserId: UUID {FK}
+    +action: ModerationAction
+    +reason: Text
+    +adjustedScore: Decimal?
+    +decidedAt: DateTime
+  }
+  class Appeal <<aggregate root>> {
+    +appealId: UUID {PK}
+    +resultId: UUID {FK}
+    +studentUserId: UUID {FK}
+    +assignedReviewerId: UUID? {FK}
+    +reason: Text
+    +status: AppealStatus
+    +decision: Text?
+    +submittedAt: DateTime
+    +decidedAt: DateTime?
+  }
+  class Notification <<entity>> {
+    +notificationId: UUID {PK}
+    +recipientUserId: UUID {FK}
+    +roundId: UUID? {FK}
+    +type: NotificationType
+    +channel: Channel
+    +payload: JSON
+    +status: DeliveryStatus
+    +scheduledAt: DateTime
+    +sentAt: DateTime?
+  }
+  class AuditLog <<append-only entity>> {
+    +auditId: UUID {PK}
+    +actorUserId: UUID? {FK}
+    +action: String
+    +targetType: String
+    +targetId: UUID?
+    +beforeData: JSON?
+    +afterData: JSON?
+    +correlationId: String
+    +occurredAt: DateTime
+  }
+}
+
+UserAccount "1" -- "0..*" UserRole
+Role "1" -- "0..*" UserRole
+Semester "1" *-- "0..*" EvaluationRound
+EvaluationRound "1" *-- "1..*" RoundCriterion
+Criterion "1" -- "0..*" RoundCriterion
+EvaluationRound "1" *-- "100..500" RoundParticipant
+UserAccount "1" -- "0..*" RoundParticipant : student
+
+RoundParticipant "1" *-- "0..1" AchievementReport
+AchievementReport "1" *-- "1..*" ReportSection
+AchievementReport "1" *-- "0..*" Evidence
+ReportSection "0..1" -- "0..*" Evidence
+UserAccount "0..1" -- "0..*" AchievementReport : reviewer
+
+EvaluationRound "1" *-- "0..*" PeerAssignment
+RoundParticipant "1" -- "0..*" PeerAssignment : reviewer
+RoundParticipant "1" -- "0..*" PeerAssignment : reviewee
+PeerAssignment "1" *-- "0..1" PeerEvaluation
+PeerEvaluation "1" *-- "1..*" EvaluationScore
+RoundCriterion "1" -- "0..*" EvaluationScore
+
+EvaluationRound "1" *-- "0..*" Result
+RoundParticipant "1" -- "0..1" Result
+EvaluationRound "1" *-- "0..*" AnomalyFlag
+PeerEvaluation "0..1" -- "0..*" AnomalyFlag
+RoundParticipant "0..1" -- "0..*" AnomalyFlag
+AnomalyFlag "1" *-- "0..1" ModerationDecision
+UserAccount "1" -- "0..*" ModerationDecision : moderator
+Result "1" *-- "0..*" Appeal
+UserAccount "1" -- "0..*" Appeal : student/reviewer
+UserAccount "1" -- "0..*" Notification : recipient
+EvaluationRound "0..1" -- "0..*" Notification
+UserAccount "0..1" -- "0..*" AuditLog : actor
+
+note bottom of PeerAssignment
+  Unique(roundId, reviewerParticipantId, revieweeParticipantId)
+  reviewerParticipantId != revieweeParticipantId
+end note
+
+note bottom of EvaluationScore
+  Unique(evaluationId, roundCriterionId)
+  0 <= score <= RoundCriterion.maxScore
+end note
+
+note bottom of Result
+  Unique(roundId, participantId)
+  Locked results require an audited privileged workflow to change.
+end note
+@enduml

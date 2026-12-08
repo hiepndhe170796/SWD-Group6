@@ -1,0 +1,135 @@
+@startuml
+title External and Boundary Class Diagram
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "Human Actors" {
+  class Student <<actor>>
+  class LecturerSupervisor <<actor>>
+  class AcademicOfficer <<actor>>
+  class Administrator <<actor>>
+}
+
+package "Presentation Boundary" {
+  class AuthenticationUI <<boundary>> {
+    +signIn()
+    +signOut()
+  }
+  class ReportEditorUI <<boundary>> {
+    +editReport()
+    +uploadEvidence()
+    +submitReport()
+  }
+  class PeerEvaluationUI <<boundary>> {
+    +viewAssignments()
+    +enterScores()
+    +submitEvaluation()
+  }
+  class RoundManagementUI <<boundary>> {
+    +configureRound()
+    +importParticipants()
+    +publishAssignments()
+  }
+  class ProgressDashboardUI <<boundary>> {
+    +viewCompletion()
+    +sendReminder()
+  }
+  class ResultUI <<boundary>> {
+    +viewResult()
+    +moderateFlag()
+    +lockAndPublish()
+  }
+  class AppealUI <<boundary>> {
+    +submitAppeal()
+    +recordDecision()
+  }
+  class AdministrationUI <<boundary>> {
+    +manageAccounts()
+    +viewAuditLog()
+  }
+}
+
+package "Application Control" {
+  class AuthenticationController <<control>>
+  class AchievementReportController <<control>>
+  class PeerEvaluationController <<control>>
+  class EvaluationRoundController <<control>>
+  class ParticipantImportController <<control>>
+  class AssignmentController <<control>>
+  class ProgressMonitoringController <<control>>
+  class ResultCalculationController <<control>>
+  class PublicationController <<control>>
+  class AppealController <<control>>
+  class AdministrationController <<control>>
+}
+
+package "External-System Boundary" {
+  class IdentityProviderGateway <<boundary>> {
+    +authenticate()
+    +validateToken()
+  }
+  class NotificationGateway <<boundary>> {
+    +send()
+    +getDeliveryStatus()
+  }
+  class FileStorageGateway <<boundary>> {
+    +upload()
+    +download()
+    +delete()
+  }
+}
+
+package "External Systems" {
+  class IdentityProvider <<external>>
+  class NotificationService <<external>>
+  class ObjectStorage <<external>>
+}
+
+Student --> AuthenticationUI
+Student --> ReportEditorUI
+Student --> PeerEvaluationUI
+Student --> ResultUI
+Student --> AppealUI
+LecturerSupervisor --> ProgressDashboardUI
+LecturerSupervisor --> ResultUI
+LecturerSupervisor --> AppealUI
+AcademicOfficer --> RoundManagementUI
+AcademicOfficer --> ProgressDashboardUI
+AcademicOfficer --> ResultUI
+Administrator --> AdministrationUI
+
+AuthenticationUI --> AuthenticationController
+ReportEditorUI --> AchievementReportController
+PeerEvaluationUI --> PeerEvaluationController
+RoundManagementUI --> EvaluationRoundController
+RoundManagementUI --> ParticipantImportController
+RoundManagementUI --> AssignmentController
+ProgressDashboardUI --> ProgressMonitoringController
+ResultUI --> ResultCalculationController
+ResultUI --> PublicationController
+AppealUI --> AppealController
+AdministrationUI --> AdministrationController
+
+AuthenticationController --> IdentityProviderGateway
+AchievementReportController --> FileStorageGateway
+ProgressMonitoringController --> NotificationGateway
+PublicationController --> NotificationGateway
+PublicationController --> FileStorageGateway
+AppealController --> NotificationGateway
+
+IdentityProviderGateway --> IdentityProvider
+NotificationGateway --> NotificationService
+FileStorageGateway --> ObjectStorage
+
+note bottom of AuthenticationUI
+  Boundary classes translate external input into
+  application commands and present use-case output.
+  They do not implement domain policy.
+end note
+
+note bottom of IdentityProviderGateway
+  Gateway boundaries isolate external protocols,
+  credentials, retries, and vendor-specific models.
+end note
+@enduml

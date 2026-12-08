@@ -1,0 +1,132 @@
+@startuml
+title Business Workflow - Semester Evaluation Round
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F8FBFF
+  BorderColor #376A9A
+  DiamondBackgroundColor #FFF4CC
+}
+
+|Academic Officer|
+start
+:Create semester and evaluation round;
+:Configure schedule, rubric, weights,
+review count, and anonymity rules;
+:Import 100-500 participating students;
+
+|System|
+:Validate configuration and participants;
+if (Configuration valid?) then (yes)
+  :Generate balanced peer assignments;
+  :Validate coverage, duplicates,
+  conflicts, and no-self-review rule;
+else (no)
+  :Return validation errors;
+  |Academic Officer|
+  :Correct configuration or import data;
+  |System|
+  :Revalidate configuration and participants;
+endif
+
+|Academic Officer|
+:Open reporting period;
+
+|Student|
+:Create achievement report;
+:Add achievement sections and evidence;
+:Submit achievement report;
+
+|System|
+:Validate completeness and deadline;
+if (Report valid?) then (yes)
+  :Freeze submitted report version;
+else (no)
+  :Return errors to student;
+  |Student|
+  :Correct and resubmit report;
+  |System|
+  :Validate corrected report;
+endif
+
+|Lecturer / Supervisor|
+:Review report and evidence;
+if (Revision required?) then (yes)
+  :Return report with comments;
+  |Student|
+  :Revise and resubmit before deadline;
+  |Lecturer / Supervisor|
+  :Approve revised report;
+else (no)
+  :Approve report;
+endif
+
+|Academic Officer|
+:Open peer-evaluation period;
+
+|Student|
+:View assigned peer reports;
+repeat
+  :Score every criterion;
+  :Write constructive feedback;
+  :Submit peer evaluation;
+  |System|
+  :Validate assignment, score ranges,
+  required comments, and deadline;
+  if (Evaluation invalid?) then (yes)
+    :Return validation errors;
+    |Student|
+    :Correct evaluation;
+  endif
+repeat while (More assigned peers?) is (yes)
+-> no;
+
+|System|
+:Track completion and send reminders;
+:Close evaluation period at deadline;
+:Normalize scores and apply weights;
+:Calculate preliminary results;
+:Detect missing coverage, outliers,
+high variance, and suspicious patterns;
+
+|Lecturer / Supervisor|
+if (Blocking anomalies?) then (yes)
+  :Review flagged evaluations;
+  :Accept, exclude, or adjust with reason;
+  |System|
+  :Recalculate affected results;
+else (no)
+endif
+
+|Academic Officer|
+:Review calculation summary;
+if (Ready for publication?) then (yes)
+  :Lock result set;
+  :Publish results;
+  |System|
+  :Notify students and expose anonymized feedback;
+else (no)
+  :Resolve incomplete or blocking items;
+  |System|
+  :Recalculate and recheck readiness;
+  |Academic Officer|
+  :Lock and publish corrected result set;
+endif
+
+|Student|
+:View final result and feedback;
+if (Appeal submitted on time?) then (yes)
+  :Provide appeal reason and evidence;
+  |Lecturer / Supervisor|
+  :Review appeal and record decision;
+  |System|
+  if (Appeal approved?) then (yes)
+    :Apply authorized correction,
+    audit, and republish result;
+  else (no)
+    :Record rejection rationale;
+  endif
+  :Notify student of appeal decision;
+else (no)
+endif
+stop
+@enduml
