@@ -12,8 +12,7 @@ SWD-Group6/
 ├── README.md
 └── docs/
     └── diagrams/
-        ├── puml/     # Mã nguồn PlantUML (.puml)
-        └── images/   # Ảnh xuất ra từ các sơ đồ (.jpg / .png)
+        └── puml/     # Mã nguồn PlantUML (.puml)
 ```
 
 ---
@@ -31,12 +30,12 @@ SWD-Group6/
 
 ---
 
-## Danh mục sơ đồ (PlantUML & Hình ảnh)
+## Danh mục sơ đồ (PlantUML)
 
-| # | Tên sơ đồ | Mục | PlantUML Source | Hình ảnh |
-|---|-----------|-----|-----------------|----------|
-| 02 | Business Workflow — Semester Evaluation Round | 1 | [02-business-workflow.puml](docs/diagrams/puml/02-business-workflow.puml) | [02-business-workflow.jpg](docs/diagrams/images/02-business-workflow.jpg) |
-| 03 | Contextual Diagram — Intern Performance Recording System | 7.a.1 | [03-contextual-diagram.puml](docs/diagrams/puml/03-contextual-diagram.puml) | [03-contextual-diagram.jpg](docs/diagrams/images/03-contextual-diagram.jpg) |
-| 04 | External and Boundary Class Diagram | 7.a.1 | [04-external-boundary-class-diagram.puml](docs/diagrams/puml/04-external-boundary-class-diagram.puml) | [04-external-boundary-class-diagram.jpg](docs/diagrams/images/04-external-boundary-class-diagram.jpg) |
-| 05 | Entity Class Diagram — Logical Data Model | 7.a.2 | [05-entity-class-diagram.puml](docs/diagrams/puml/05-entity-class-diagram.puml) | [05-entity-class-diagram.jpg](docs/diagrams/images/05-entity-class-diagram.jpg) |
-| 06 | Object-Class Classification and Control Hierarchy | 7.a.3 | [06-object-classification-hierarchy.puml](docs/diagrams/puml/06-object-classification-hierarchy.puml) | [06-object-classification-hierarchy.png](docs/diagrams/images/06-object-classification-hierarchy.png) |
+| # | Tên sơ đồ | Mục | PlantUML Source |
+|---|-----------|-----|-----------------|
+| 02 | Business Workflow — Semester Evaluation Round | 1 | [02-business-workflow.puml](docs/diagrams/puml/02-business-workflow.puml) |
+| 03 | Contextual Diagram — Intern Performance Recording System | 7.a.1 | [03-contextual-diagram.puml](docs/diagrams/puml/03-contextual-diagram.puml) |
+| 04 | External and Boundary Class Diagram | 7.a.1 | [04-external-boundary-class-diagram.puml](docs/diagrams/puml/04-external-boundary-class-diagram.puml) |
+| 05 | Entity Class Diagram — Logical Data Model | 7.a.2 | [05-entity-class-diagram.puml](docs/diagrams/puml/05-entity-class-diagram.puml) |
+| 06 | Object-Class Classification and Control Hierarchy | 7.a.3 | [06-object-classification-hierarchy.puml](docs/diagrams/puml/06-object-classification-hierarchy.puml) |
