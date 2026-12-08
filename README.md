@@ -11,8 +11,10 @@ Thiết kế kiến trúc và chi tiết cho sản phẩm **Hệ thống ghi nh�
 SWD-Group6/
 ├── README.md
 └── docs/
+    ├── 07-dynamic-analysis.md           # Phân tích động (Dynamic Analysis)
+    ├── 13-use-case-specifications.docx  # Đặc tả chi tiết 13 Use-Case (UC-01 – UC-13)
     └── diagrams/
-        └── puml/     # Mã nguồn PlantUML (.puml)
+        └── puml/                        # Mã nguồn PlantUML (.puml)
 ```
 
 ---
@@ -20,13 +22,25 @@ SWD-Group6/
 ## Tiến độ & Danh sách tài liệu
 
 ### 1. Phân tích yêu cầu, Use-Case & Business Workflow
-- [ ] Phân tích tổng hợp yêu cầu & mô tả các Use-Case
+- [x] Đặc tả chi tiết các Use-Case (`UC-01` – `UC-13`) — [13-use-case-specifications.docx](docs/13-use-case-specifications.docx)
 - [x] Business Workflow Diagram
 
 ### 2. Phân tích tĩnh (Static Analysis)
 - [x] **7.a.1.** Contextual Diagram & External and Boundary Class Diagram
 - [x] **7.a.2.** Entity Class Diagram (mô tả quan hệ giữa các thực thể lưu trữ dữ liệu)
 - [x] **7.a.3.** Object-Class Classification & Control Hierarchy (phân loại các lớp đối tượng và cây phân cấp lớp điều khiển)
+
+### 3. Phân tích động (Dynamic Analysis)
+- [x] **7.b.1.** Dynamic Interactions & **7.b.2.** State-Dependent Control Objects — [07-dynamic-analysis.md](docs/07-dynamic-analysis.md)
+
+---
+
+## Tài liệu phân tích & đặc tả
+
+| # | Tên tài liệu | Mục | Tập tin |
+|---|--------------|-----|---------|
+| 07 | Dynamic Analysis (Dynamic Interactions & State-Dependent Control Objects) | 7.b | [07-dynamic-analysis.md](docs/07-dynamic-analysis.md) |
+| 13 | Use Case Specifications (UC-01 – UC-13) | 1 | [13-use-case-specifications.docx](docs/13-use-case-specifications.docx) |
 
 ---
 
